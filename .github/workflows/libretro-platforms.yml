@@ -1,8 +1,5 @@
 name: libretro platforms
 on:
-  push:
-    branches: [dosbox-x]
-    paths-ignore: ['.github/workflows/libretro-probe.yml']
   workflow_dispatch:
 jobs:
   build:

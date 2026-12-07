@@ -1,8 +1,5 @@
 name: libretro probe
 on:
-  push:
-    branches: [dosbox-x]
-    paths: ['.github/workflows/libretro-probe.yml']
   workflow_dispatch:
 jobs:
   probe:
