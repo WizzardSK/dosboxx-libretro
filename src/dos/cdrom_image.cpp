@@ -340,7 +340,7 @@ CDROM_Interface_Image::CHDFile::~CHDFile()
         this->hunk_buffer = nullptr;
     }
 
-#if !defined(HX_DOS) && !(defined(__MINGW32__) && !defined(__MINGW64_VERSION_MAJOR))
+#if !defined(HX_DOS) && !(defined(__MINGW32__) && !defined(__MINGW64_VERSION_MAJOR)) && !defined(_3DS) && !defined(WIIU) /* no std::thread on 3DS and Wii U */
     if (this->hunk_thread) {
         this->hunk_thread->join();
         delete hunk_thread;
@@ -349,7 +349,7 @@ CDROM_Interface_Image::CHDFile::~CHDFile()
 #endif
 }
 
-#if !defined(HX_DOS) && !(defined(__MINGW32__) && !defined(__MINGW64_VERSION_MAJOR))
+#if !defined(HX_DOS) && !(defined(__MINGW32__) && !defined(__MINGW64_VERSION_MAJOR)) && !defined(_3DS) && !defined(WIIU) /* no std::thread on 3DS and Wii U */
 void hunk_thread_func(chd_file* chd, int hunk_index, uint8_t* buffer, bool* error)
 {
     // loads one hunk into buffer
@@ -397,7 +397,7 @@ bool CDROM_Interface_Image::CHDFile::read(uint8_t* buffer,int64_t offset, int co
 
         this->hunk_buffer_index = (int)needed_hunk;
 
-#if !defined(HX_DOS) && !(defined(__MINGW32__) && !defined(__MINGW64_VERSION_MAJOR))
+#if !defined(HX_DOS) && !(defined(__MINGW32__) && !defined(__MINGW64_VERSION_MAJOR)) && !defined(_3DS) && !defined(WIIU) /* no std::thread on 3DS and Wii U */
         // prefetch: let our thread decode the next hunk
         if (hunk_thread) delete this->hunk_thread;
         this->hunk_thread = new std::thread(
