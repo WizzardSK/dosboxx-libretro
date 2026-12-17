@@ -23,11 +23,23 @@
 #include "printer_if.h"
 #include <cstdlib>
 
+/* no sockets in some C libraries (the libretro buildbot's Wii U): no
+ * external LPT through a local socket there */
+#if !defined(WIN32) && defined(__has_include)
+#if !__has_include(<sys/socket.h>)
+#define EXTLPT_NO_SOCKETS 1
+#endif
+#endif
+
 #if defined(WIN32)
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <windows.h>
+#elif defined(EXTLPT_NO_SOCKETS)
+#include <unistd.h>
+#include <cerrno>
+#include <cstring>
 #else
 #include <sys/socket.h>
 #include <sys/time.h>
@@ -210,6 +222,15 @@ LPTTransport *CreatePipeTransport(int portnr, const std::string &path, bool serv
 	LOG_MSG("parallel%d: Connected to pipe %s for external LPT passthrough (%s mode).",
 		portnr + 1, pipeName.c_str(), serverMode ? "server" : "client");
 	return new PipeTransportWin(hPipe, portnr);
+}
+
+#elif defined(EXTLPT_NO_SOCKETS)
+
+LPTTransport *CreatePipeTransport(int portnr, const std::string &path, bool serverMode) {
+	(void)path;
+	(void)serverMode;
+	LOG_MSG("parallel%d: extlpt: no sockets on this platform.", portnr + 1);
+	return nullptr;
 }
 
 #else // !defined(WIN32) - POSIX AF_UNIX stream socket.
