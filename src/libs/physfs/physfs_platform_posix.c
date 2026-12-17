@@ -12,6 +12,10 @@
 #include "physfs_platforms.h"
 
 #ifdef PHYSFS_PLATFORM_POSIX
+#if defined(WIIU) && !defined(lstat)
+/* no symlinks, and no lstat, in the Wii U's C library */
+#define lstat stat
+#endif
 
 #include <unistd.h>
 #include <ctype.h>
