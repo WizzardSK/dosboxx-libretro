@@ -1,0 +1,29 @@
+name: preflight consoles
+on:
+  push:
+    branches: [preflight-vita]
+jobs:
+  console:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: vita, image: "reallibretroretroarch/libretro-build-vita:latest-20260905", ra: "make -f Makefile.vita -j$(nproc)"}
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {submodules: recursive}
+      - run: |
+          export DOCKER_CONFIG=$(mktemp -d)
+          docker run --rm --user root -v $PWD:/src -w /src ${{ matrix.image }} bash -c '
+            git config --global --add safe.directory "*"
+            make -C libretro -f Makefile -j$(nproc) platform=${{ matrix.name }} > /tmp/core.log 2>&1; echo core=$?
+            grep -E "error|Error [0-9]" /tmp/core.log | sort | uniq -c | head -40; tail -4 /tmp/core.log
+            ls -l libretro/dosbox_libretro_${{ matrix.name }}.a || exit 0
+            git clone -q --depth 1 https://github.com/libretro/RetroArch.git /tmp/ra
+            cp libretro/dosbox_libretro_${{ matrix.name }}.a /tmp/ra/libretro_${{ matrix.name }}.a
+            cd /tmp/ra && ${{ matrix.ra }} > /tmp/ra.log 2>&1; echo ra=$?
+            grep -E "undefined reference|multiple definition|error" /tmp/ra.log | sed "s/.*: //" | sort | uniq -c | sort -rn | head -50
+            tail -6 /tmp/ra.log
+          ' || true
