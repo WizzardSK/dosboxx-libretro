@@ -2741,6 +2741,10 @@ static Bitu DOS_21Handler(void) {
                 DWORD size = DOSNAMEBUF;
                 GetComputerName(name1, &size);
                 if (size)
+#elif defined(WIIU) /* no gethostname */
+                strcpy(name1, "DOSBOX-X");
+                int result = 0;
+                if (!result)
 #else
                 int result = gethostname(name1, DOSNAMEBUF);
                 if (!result)
