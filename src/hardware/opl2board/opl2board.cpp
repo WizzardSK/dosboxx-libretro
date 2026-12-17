@@ -18,7 +18,7 @@ void OPL2AudioBoard::connect(const char* port) {
 	if (SERIAL_open(port, &comport)) {
 		SERIAL_setCommParameters(comport, 115200, 'n', SERIAL_1STOP, 8);
 
-#if !defined(HX_DOS) && !(defined(__MINGW32__) && !defined(__MINGW64_VERSION_MAJOR))
+#if !defined(HX_DOS) && !(defined(__MINGW32__) && !defined(__MINGW64_VERSION_MAJOR)) && !defined(_3DS) && !defined(WIIU) /* no std::thread on 3DS and Wii U */
 		resetBuffer();
 		stopThread = false;
 		thread = std::thread(&OPL2AudioBoard::writeBuffer, this);
@@ -33,7 +33,7 @@ void OPL2AudioBoard::disconnect() {
 	#if OPL2_AUDIO_BOARD_DEBUG
 		printf("OPL2 Audio Board: Disconnect");
 	#endif
-#if !defined(HX_DOS) && !(defined(__MINGW32__) && !defined(__MINGW64_VERSION_MAJOR))
+#if !defined(HX_DOS) && !(defined(__MINGW32__) && !defined(__MINGW64_VERSION_MAJOR)) && !defined(_3DS) && !defined(WIIU) /* no std::thread on 3DS and Wii U */
 	// Stop buffer thread after resetting the board.
 	if(thread.joinable()) {
 		reset();
@@ -70,7 +70,7 @@ void OPL2AudioBoard::resetBuffer()
 }
 void OPL2AudioBoard::writeBuffer()
 {
-#if !defined(HX_DOS) && !(defined(__MINGW32__) && !defined(__MINGW64_VERSION_MAJOR))
+#if !defined(HX_DOS) && !(defined(__MINGW32__) && !defined(__MINGW64_VERSION_MAJOR)) && !defined(_3DS) && !defined(WIIU) /* no std::thread on 3DS and Wii U */
 
 	#if !defined(MACOS)
 		/* Note:(josephillips85) This is a workaround to fix the thread stop issue presented on MacOS

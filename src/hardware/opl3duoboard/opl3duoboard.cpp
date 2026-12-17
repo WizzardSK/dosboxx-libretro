@@ -18,7 +18,7 @@ void Opl3DuoBoard::connect(const char* port) {
 	comport = nullptr;
 	if (SERIAL_open(port, &comport)) {
 		SERIAL_setCommParameters(comport, 115200, 'n', SERIAL_1STOP, 8);
-#if !defined(HX_DOS) && !(defined(__MINGW32__) && !defined(__MINGW64_VERSION_MAJOR))
+#if !defined(HX_DOS) && !(defined(__MINGW32__) && !defined(__MINGW64_VERSION_MAJOR)) && !defined(_3DS) && !defined(WIIU) /* no std::thread on 3DS and Wii U */
 		resetBuffer();
 		stopOPL3DuoThread = false;
 		thread = std::thread(&Opl3DuoBoard::writeBuffer,this);
@@ -34,7 +34,7 @@ void Opl3DuoBoard::disconnect() {
     	printf("OPL3 Duo! Board: Disconnect\n");
 	#endif
 
-#if !defined(HX_DOS) && !(defined(__MINGW32__) && !defined(__MINGW64_VERSION_MAJOR))
+#if !defined(HX_DOS) && !(defined(__MINGW32__) && !defined(__MINGW64_VERSION_MAJOR)) && !defined(_3DS) && !defined(WIIU) /* no std::thread on 3DS and Wii U */
     // Stop buffer thread after resetting the OPL3 Duo board.
     if(thread.joinable()) {
         reset();
@@ -101,7 +101,7 @@ void Opl3DuoBoard::write(uint32_t reg, uint8_t val) {
 }
 
 void Opl3DuoBoard::writeBuffer() {
-#if !defined(HX_DOS) && !(defined(__MINGW32__) && !defined(__MINGW64_VERSION_MAJOR)) 
+#if !defined(HX_DOS) && !(defined(__MINGW32__) && !defined(__MINGW64_VERSION_MAJOR)) && !defined(_3DS) && !defined(WIIU) /* no std::thread on 3DS and Wii U */ 
 
 	#if !defined(MACOS)
 	/* Note:(josephillips85) This is a workaround to fix the thread stop issue presented on MacOS
