@@ -34,6 +34,7 @@ WEAK uid_t getuid(void) { return 0; }
 WEAK FILE *popen(const char *, const char *) { errno = ENOSYS; return NULL; }
 WEAK int pclose(FILE *) { return -1; }
 WEAK int pthread_sigmask(int, const sigset_t *, sigset_t *) { return 0; }
+WEAK int gethostname(char *name, size_t len) { if (len) { strncpy(name, "DOSBOX-X", len); name[len - 1] = 0; } return 0; }
 WEAK ssize_t readlink(const char *, char *, size_t) { errno = EINVAL; return -1; } /* no symlinks */
 
 } // extern "C"

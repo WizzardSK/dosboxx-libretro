@@ -415,9 +415,14 @@ else
 SOURCES_C += \
 	$(CORE_DIR)/vs/sdl/src/thread/pthread/SDL_syscond.c \
 	$(CORE_DIR)/vs/sdl/src/thread/pthread/SDL_sysmutex.c \
-	$(CORE_DIR)/vs/sdl/src/thread/pthread/SDL_syssem.c \
 	$(CORE_DIR)/vs/sdl/src/thread/pthread/SDL_systhread.c \
 	$(CORE_DIR)/vs/sdl/src/timer/unix/SDL_systimer.c
+# the 3DS's C library of the buildbot has no POSIX semaphores: SDL's own
+ifeq ($(platform), ctr)
+SOURCES_C += $(CORE_DIR)/vs/sdl/src/thread/generic/SDL_syssem.c
+else
+SOURCES_C += $(CORE_DIR)/vs/sdl/src/thread/pthread/SDL_syssem.c
+endif
 endif
 
 # libpng and zlib, built in
