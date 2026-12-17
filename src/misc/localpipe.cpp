@@ -153,6 +153,28 @@ void LocalPipe_Unlink(const std::string &) {
 	// Windows named pipes have no filesystem entry to remove.
 }
 
+#elif defined(__has_include) && !__has_include(<sys/socket.h>)
+/* no sockets in this C library (the libretro buildbot's Wii U): no local pipes */
+
+localpipe_t LocalPipe_Listen(const std::string &, std::string *error) {
+	if (error) *error = "no sockets on this platform";
+	return LOCALPIPE_INVALID;
+}
+localpipe_t LocalPipe_TryAccept(localpipe_t, bool *listenerConsumed) {
+	if (listenerConsumed) *listenerConsumed = false;
+	return LOCALPIPE_INVALID;
+}
+void LocalPipe_SetNonBlocking(localpipe_t) {}
+long LocalPipe_Recv(localpipe_t, void *, size_t) { return -1; }
+long LocalPipe_Send(localpipe_t, const void *, size_t) { return -1; }
+LocalPipeOpenResult LocalPipe_Open(const std::string &, bool, unsigned) {
+	LocalPipeOpenResult r;
+	r.error = "no sockets on this platform";
+	return r;
+}
+void LocalPipe_Close(localpipe_t) {}
+void LocalPipe_Unlink(const std::string &) {}
+
 #else // !defined(WIN32) - POSIX AF_UNIX stream socket
 
 #include <sys/socket.h>
