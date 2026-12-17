@@ -73,7 +73,9 @@
 #define SDL_TIMER_WIN32 1
 #else
 #define SDL_THREAD_PTHREAD 1
+#if !defined(_3DS) /* libctru of the buildbot has no recursive mutexes: SDL counts itself */
 #define SDL_THREAD_PTHREAD_RECURSIVE_MUTEX 1
+#endif
 #define SDL_TIMER_UNIX 1
 #endif
 
