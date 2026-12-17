@@ -60,9 +60,10 @@ struct IDEEventPack {
 #if defined(HX_DOS) || (defined(__MINGW32__) && !defined(__MINGW64_VERSION_MAJOR))
 	IDEEventPack() = default;
 #endif
-	IDEEventPack(const unsigned int interface,const unsigned int device) : v(pack(interface,device)) {
+	/* constexpr, so that it is a literal type for older GCC (the Wii U's) */
+	constexpr IDEEventPack(const unsigned int interface,const unsigned int device) : v(pack(interface,device)) {
 	}
-	IDEEventPack(const unsigned int nv) : v(nv) {
+	constexpr IDEEventPack(const unsigned int nv) : v(nv) {
 	}
 
 	static inline constexpr unsigned int pack(const unsigned int interface,const unsigned int device) {
