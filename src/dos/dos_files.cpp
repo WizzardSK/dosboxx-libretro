@@ -1600,6 +1600,8 @@ bool DOS_ForceDuplicateEntry(uint16_t entry,uint16_t newentry) {
 void initRand() {
 #ifdef WIN32
     srand(GetTickCount());
+#elif defined(WIIU) /* no clock_gettime */
+    srand((unsigned)time(NULL));
 #else
     struct timespec ts;
     unsigned theTick = 0U;

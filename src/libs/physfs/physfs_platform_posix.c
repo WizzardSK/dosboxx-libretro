@@ -421,6 +421,15 @@ int __PHYSFS_platformStat(const char *fname, PHYSFS_Stat *st, const int follow)
 } /* __PHYSFS_platformStat */
 
 
+#if defined(_3DS) || defined(WIIU)
+/* The 3DS and Wii U C libraries of the libretro buildbot have no pthread
+ * functions; the core calls PhysicsFS from one thread only */
+void *__PHYSFS_platformGetThreadID(void) { return (void *) 1; }
+void *__PHYSFS_platformCreateMutex(void) { return allocator.Malloc(1); }
+void __PHYSFS_platformDestroyMutex(void *mutex) { allocator.Free(mutex); }
+int __PHYSFS_platformGrabMutex(void *mutex) { (void) mutex; return 1; }
+void __PHYSFS_platformReleaseMutex(void *mutex) { (void) mutex; }
+#else
 typedef struct
 {
     pthread_mutex_t mutex;
@@ -496,6 +505,7 @@ void __PHYSFS_platformReleaseMutex(void *mutex)
         } /* if */
     } /* if */
 } /* __PHYSFS_platformReleaseMutex */
+#endif /* 3DS, Wii U */
 
 #endif  /* PHYSFS_PLATFORM_POSIX */
 
