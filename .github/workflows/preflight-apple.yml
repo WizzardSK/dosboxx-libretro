@@ -17,6 +17,6 @@ jobs:
       - run: |
           export ${{ matrix.env }} CC=clang CXX=clang++ dummy=1
           make -C libretro -f Makefile -j$((1 + $(sysctl -n hw.ncpu))) ${{ matrix.args }} > /tmp/b.log 2>&1 && rc=0 || rc=$?; echo rc=$rc
-          grep -E "error|warning: .*armv7|unsupported" /tmp/b.log | grep -v "^clang\|^c++\|^cc " | sort | uniq -c | head -30; tail -8 /tmp/b.log | cut -c1-300
+          grep -E "ld: warning|missing required|ignoring file|found architecture" /tmp/b.log | cut -c1-300 | sort | uniq -c | head -15; echo undefined=$(grep -c "referenced from" /tmp/b.log)
           ls -l libretro/${{ matrix.out }} && file libretro/${{ matrix.out }} || true
           exit $rc
