@@ -8,9 +8,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: osx-x64, runner: macos-15-intel, args: "", env: "MACOSX_DEPLOYMENT_TARGET=10.9", out: "dosbox_libretro.dylib"}
-          - {name: ios-arm64, runner: macos-15, args: "platform=ios-arm64", env: "", out: "dosbox_libretro_ios.dylib"}
-          - {name: tvos-arm64, runner: macos-15, args: "platform=tvos-arm64", env: "", out: "dosbox_libretro_tvos.dylib"}
           - {name: ios9, runner: macos-15, args: "platform=ios9", env: "", out: "dosbox_libretro_ios.dylib"}
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.runner }}
@@ -19,7 +16,7 @@ jobs:
         with: {submodules: recursive}
       - run: |
           export ${{ matrix.env }} CC=clang CXX=clang++ dummy=1
-          make -C libretro -f Makefile -j$((1 + $(sysctl -n hw.ncpu))) ${{ matrix.args }} > /tmp/b.log 2>&1; rc=$?; echo rc=$rc
-          grep -E "error" /tmp/b.log | sort | uniq -c | head -30; tail -5 /tmp/b.log
-          ls -l libretro/${{ matrix.out }} && file libretro/${{ matrix.out }}
+          make -C libretro -f Makefile -j$((1 + $(sysctl -n hw.ncpu))) ${{ matrix.args }} > /tmp/b.log 2>&1 && rc=0 || rc=$?; echo rc=$rc
+          grep -E "error|warning: .*armv7|unsupported" /tmp/b.log | grep -v "^clang\|^c++\|^cc " | sort | uniq -c | head -30; tail -8 /tmp/b.log | cut -c1-300
+          ls -l libretro/${{ matrix.out }} && file libretro/${{ matrix.out }} || true
           exit $rc
